@@ -72,6 +72,30 @@ const routes = {
   [offerFor(0, 5)]: { body: departures },
 };
 
+// Independencia 2: el 33 va del −4 al 11 y no para en el 1 (asignacion.md).
+const independencia: Building = {
+  code: 'INDEPENDENCIA',
+  name: 'Independencia',
+  minFloor: -4,
+  maxFloor: 11,
+  cores: [{ code: 'IND2', name: 'Independencia 2' }],
+  lowFloorsThreshold: 4,
+};
+const elevator33: Elevator = {
+  code: '33',
+  building: 'INDEPENDENCIA',
+  core: 'IND2',
+  coreName: 'Independencia 2',
+  floors: [-4, -3, -2, -1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  usage: 'COMMON',
+  active: true,
+};
+const ind2Routes = {
+  ...routes,
+  'GET /buildings': { body: [independencia] },
+  'GET /elevators': { body: [elevator33] },
+};
+
 const renderPage = () =>
   render(
     <MemoryRouter initialEntries={['/reservar']}>
@@ -89,6 +113,12 @@ async function renderReserve() {
   renderPage();
   await userEvent.click(await screen.findByRole('radio', { name: 'Lima 1' }));
   await userEvent.click(origin('PB'));
+}
+
+async function renderInd2From(floor: string) {
+  renderPage();
+  await userEvent.click(await screen.findByRole('radio', { name: 'Independencia 2' }));
+  await userEvent.click(origin(floor));
 }
 
 /** Núcleo, origen y destino (PB → 5): con los tres se piden las salidas. */
@@ -131,7 +161,11 @@ describe('ReserveTurnPage', () => {
 
     expect(destination('1')).toBeDisabled();
     expect(destination('5')).toBeEnabled();
-    expect(screen.getByText('Los pisos 1 a 4 van por escalera.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Los pisos 1 a 4 que quedan a 4 pisos o menos de tu origen van por escalera.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('asocia el motivo al grupo de pisos para lectores de pantalla', async () => {
@@ -139,8 +173,29 @@ describe('ReserveTurnPage', () => {
     await renderReserve();
 
     expect(screen.getByRole('radiogroup', { name: 'Piso de destino' })).toHaveAccessibleDescription(
-      'Los pisos 1 a 4 van por escalera.',
+      'Los pisos 1 a 4 que quedan a 4 pisos o menos de tu origen van por escalera.',
     );
+  });
+
+  it('desde el 11 deja elegir los pisos 2, 3 y 4: el viaje es largo', async () => {
+    stubApi(ind2Routes);
+    await renderInd2From('11');
+
+    expect(destination('2')).toBeEnabled();
+    expect(destination('3')).toBeEnabled();
+    expect(destination('4')).toBeEnabled();
+    expect(screen.queryByText(/van por escalera/)).not.toBeInTheDocument();
+  });
+
+  it('desde el 6 los pisos 2, 3 y 4 quedan a 4 pisos o menos: van por escalera', async () => {
+    stubApi(ind2Routes);
+    await renderInd2From('6');
+
+    expect(destination('2')).toBeDisabled();
+    expect(destination('3')).toBeDisabled();
+    expect(destination('4')).toBeDisabled();
+    expect(destination('PB')).toBeEnabled();
+    expect(destination('5')).toBeEnabled();
   });
 
   it('con umbral 0 no deshabilita pisos ni muestra el motivo', async () => {

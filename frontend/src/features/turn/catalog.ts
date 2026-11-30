@@ -69,11 +69,20 @@ export const destinationFloorsOf = (core: CoreOption, origin: number) =>
   );
 
 /**
- * Si el piso de destino va por escalera: del 1 al umbral de pisos bajos (`low_floors_threshold`, lo manda
- * `GET /buildings`), salvo movilidad reducida. Es el espejo de `ReservationService.checkFloors`, que igual lo exige.
+ * Si el viaje va por escalera: el destino está del 1 al umbral de pisos bajos (`low_floors_threshold`, lo manda
+ * `GET /buildings`) y queda a esa cantidad de pisos o menos del origen, salvo movilidad reducida. Del 11 al 3 se
+ * puede reservar; de PB o del 6 al 3, no. Es el espejo de `ReservationService.checkFloors`, que igual lo exige.
  */
-export const isLowFloor = (building: Building, floor: number, priority: PriorityCategory) =>
-  priority !== 'REDUCED_MOBILITY' && floor >= 1 && floor <= building.lowFloorsThreshold;
+export const isStairsTrip = (
+  building: Building,
+  origin: number,
+  destination: number,
+  priority: PriorityCategory,
+) =>
+  priority !== 'REDUCED_MOBILITY' &&
+  destination >= 1 &&
+  destination <= building.lowFloorsThreshold &&
+  Math.abs(destination - origin) <= building.lowFloorsThreshold;
 
 /** Una franja: la hora de salida y la salida que se reserva en ella. */
 export type Slot = { departureAt: string; departure: Departure };

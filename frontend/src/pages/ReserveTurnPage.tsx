@@ -6,7 +6,7 @@ import { BuildingSelector } from '../features/turn/BuildingSelector';
 import {
   coreOptions,
   destinationFloorsOf,
-  isLowFloor,
+  isStairsTrip,
   openSlots,
   originFloorsOf,
 } from '../features/turn/catalog';
@@ -100,7 +100,9 @@ export function ReserveTurnPage() {
   const originFloors = originFloorsOf(core);
   const destinationFloors = core && origin !== null ? destinationFloorsOf(core, origin) : [];
   // Si la elección dejó de ser válida (p. ej. otro núcleo), no cuenta.
-  const blocked = (floor: number) => !!core && isLowFloor(core.building, floor, priority);
+  const blocked = (floor: number) =>
+    !!core && origin !== null && isStairsTrip(core.building, origin, floor, priority);
+  const lowFloors = core?.building.lowFloorsThreshold;
   const validDestination =
     destination !== null && destinationFloors.includes(destination) && !blocked(destination)
       ? destination
@@ -272,7 +274,7 @@ export function ReserveTurnPage() {
                 value={validDestination}
                 onChange={chooseDestination}
                 blocked={blocked}
-                blockedReason={`Los pisos 1 a ${core?.building.lowFloorsThreshold} van por escalera.`}
+                blockedReason={`Los pisos 1 a ${lowFloors} que quedan a ${lowFloors} pisos o menos de tu origen van por escalera.`}
               />
             )}
           </div>
