@@ -12,7 +12,8 @@ public record BuildingResponse(
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Núcleos del edificio, ordenados por código")
         List<CoreResponse> cores,
         @Schema(requiredMode = Schema.RequiredMode.REQUIRED, example = "4", description = "Los pisos 1 a este valor "
-                + "no se pueden elegir de destino (van por escalera), salvo movilidad reducida")
+                + "no se pueden elegir de destino si quedan a este valor de pisos o menos del origen (van por "
+                + "escalera), salvo movilidad reducida")
         int lowFloorsThreshold) {
 
     public record CoreResponse(

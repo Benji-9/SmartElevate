@@ -895,7 +895,7 @@ export interface components {
       cores: components['schemas']['CoreResponse'][];
       /**
        * Format: int32
-       * @description Los pisos 1 a este valor no se pueden elegir de destino (van por escalera), salvo movilidad reducida
+       * @description Los pisos 1 a este valor no se pueden elegir de destino si quedan a este valor de pisos o menos del origen (van por escalera), salvo movilidad reducida
        * @example 4
        */
       lowFloorsThreshold: number;
