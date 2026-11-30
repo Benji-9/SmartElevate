@@ -429,7 +429,7 @@ export interface paths {
     put?: never;
     /**
      * Verifica el email con el token del link
-     * @description El token sirve una sola vez y vence. Si no existe, ya se usó o venció, responde 400 con el motivo en el mensaje y en el code. Es POST (y no GET) para que los antivirus de los mails que abren los links no gasten el token.
+     * @description El token sirve una sola vez y vence. Si no existe, ya se usó o venció, responde 400 con el motivo en el mensaje y en el code. Es POST (y no GET), y la pantalla del link lo llama recién cuando la persona toca Confirmar, para que los antivirus de los mails que abren los links no gasten el token.
      */
     post: operations['verify'];
     delete?: never;

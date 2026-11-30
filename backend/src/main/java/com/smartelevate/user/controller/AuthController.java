@@ -135,8 +135,9 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Verifica el email con el token del link",
             description = "El token sirve una sola vez y vence. Si no existe, ya se usó o venció, responde 400 "
-                    + "con el motivo en el mensaje y en el code. Es POST (y no GET) para que los antivirus de los mails "
-                    + "que abren los links no gasten el token.")
+                    + "con el motivo en el mensaje y en el code. Es POST (y no GET), y la pantalla del link lo llama "
+                    + "recién cuando la persona toca Confirmar, para que los antivirus de los mails que abren los "
+                    + "links no gasten el token.")
     @ApiResponse(responseCode = "400",
             description = "Token inválido, usado o vencido (TOKEN_INVALID, TOKEN_USED, TOKEN_EXPIRED)",
             content = @Content(schema = @Schema(implementation = ApiError.class)))
