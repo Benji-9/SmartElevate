@@ -14,10 +14,25 @@ function renderAt(path: string) {
   );
 }
 
+async function confirm() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Confirmar mi email' }));
+}
+
 describe('VerifyEmailPage', () => {
-  it('verifica con el token de la URL y ofrece ingresar', async () => {
+  it('abrir el link no verifica la cuenta: espera que la persona confirme', async () => {
     const fetchMock = stubApi({ ...signedOut, 'POST /auth/verify': { status: 204 } });
     renderAt('/verificar-email?token=abc');
+
+    // Es lo que hace el antivirus del correo: carga la página, ejecuta su código y no toca nada.
+    await screen.findByText(/Confirmá tu email|Listo, verificamos tu email/);
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/auth/verify', expect.anything());
+    expect(screen.getByRole('button', { name: 'Confirmar mi email' })).toBeEnabled();
+  });
+
+  it('verifica con el token de la URL al confirmar y ofrece ingresar', async () => {
+    const fetchMock = stubApi({ ...signedOut, 'POST /auth/verify': { status: 204 } });
+    renderAt('/verificar-email?token=abc');
+    await confirm();
 
     expect(await screen.findByText('Listo, verificamos tu email')).toBeInTheDocument();
     const login = screen.getByRole('link', { name: 'Ingresar' });
@@ -36,6 +51,7 @@ describe('VerifyEmailPage', () => {
       'POST /auth/resend-verification': { status: 202 },
     });
     renderAt('/verificar-email?token=viejo');
+    await confirm();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El link venció.');
     await userEvent.type(screen.getByLabelText('Email institucional'), 'ana.perez');
@@ -50,11 +66,12 @@ describe('VerifyEmailPage', () => {
     );
   });
 
-  it('sin token no llama al servidor', async () => {
+  it('sin token no llama al servidor ni ofrece confirmar', async () => {
     const fetchMock = stubApi(signedOut);
     renderAt('/verificar-email');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Este link no es válido');
+    expect(screen.queryByRole('button', { name: 'Confirmar mi email' })).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalledWith('/api/auth/verify', expect.anything());
   });
 
@@ -65,6 +82,7 @@ describe('VerifyEmailPage', () => {
       'POST /auth/resend-verification': { status: 202 },
     });
     renderAt('/verificar-email?token=viejo');
+    await confirm();
 
     await userEvent.type(await screen.findByLabelText('Email institucional'), 'ana.perez');
     await userEvent.click(screen.getByRole('button', { name: 'Reenviar email de verificación' }));
@@ -110,6 +128,7 @@ describe('VerifyEmailPage', () => {
         : base(url, init),
     );
     renderAt('/verificar-email?token=x');
+    await confirm();
 
     await userEvent.type(await screen.findByLabelText('Email institucional'), 'ana.perez');
     await userEvent.click(screen.getByRole('button', { name: 'Reenviar email de verificación' }));
@@ -142,12 +161,23 @@ describe('VerifyEmailPage', () => {
       },
     });
     renderAt('/verificar-email?token=usado');
+    await confirm();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ese link ya fue usado.');
     expect(screen.getByRole('link', { name: 'ingresá' })).toHaveAttribute('href', '/login');
   });
 
-  it('pide la verificación una sola vez aunque el efecto corra dos veces', async () => {
+  it('un doble toque en Confirmar manda un solo pedido', async () => {
+    const fetchMock = stubApi({ ...signedOut, 'POST /auth/verify': { status: 204 } });
+    renderAt('/verificar-email?token=doble');
+
+    await userEvent.dblClick(await screen.findByRole('button', { name: 'Confirmar mi email' }));
+
+    expect(await screen.findByText('Listo, verificamos tu email')).toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([url]) => url === '/api/auth/verify')).toHaveLength(1);
+  });
+
+  it('en StrictMode tampoco verifica sola y pide la verificación una sola vez', async () => {
     const fetchMock = stubApi({ ...signedOut, 'POST /auth/verify': { status: 204 } });
     render(
       <StrictMode>
@@ -156,6 +186,10 @@ describe('VerifyEmailPage', () => {
         </MemoryRouter>
       </StrictMode>,
     );
+
+    const button = await screen.findByRole('button', { name: 'Confirmar mi email' });
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/auth/verify', expect.anything());
+    await userEvent.click(button);
 
     expect(await screen.findByText('Listo, verificamos tu email')).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter(([url]) => url === '/api/auth/verify')).toHaveLength(1);

@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AuthBrand } from '../components/AuthBrand';
-// Estilos `.button` para el link con forma de botón.
-import '../components/Button';
+import { Button } from '../components/Button';
 import { LegalFooter } from '../components/LegalFooter';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ResendVerification } from '../features/auth/ResendVerification';
@@ -11,44 +10,61 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import './AuthPages.css';
 
 type State =
-  { status: 'loading' } | { status: 'ok' } | { status: 'error'; message: string; code?: string };
+  | { status: 'confirm' }
+  | { status: 'sending' }
+  | { status: 'ok' }
+  | { status: 'error'; message: string; code?: string };
 
-/** Un pedido por token: StrictMode (o un re-render) no gasta el link dos veces. */
-const requests = new Map<string, Promise<unknown>>();
-
-/** Verifica el email con el token del link, `/verificar-email?token=…` (SCREENS.md §02d). */
+/**
+ * Verifica el email con el token del link, `/verificar-email?token=…` (SCREENS.md §02d).
+ *
+ * Al abrirse no llama al servidor: espera que la persona toque "Confirmar mi email". Los antivirus del correo
+ * abren los links en un navegador que ejecuta la página, así que un pedido automático verificaba la cuenta sin
+ * que nadie la confirmara.
+ */
 export function VerifyEmailPage() {
   useDocumentTitle('Verificar email');
   const token = useSearchParams()[0].get('token');
   const [state, setState] = useState<State>(
     token
-      ? { status: 'loading' }
+      ? { status: 'confirm' }
       : { status: 'error', message: 'Este link no es válido. Pedí uno nuevo.' },
   );
+  // Un solo pedido por token, aunque se toque dos veces antes de que el botón se deshabilite.
+  const sent = useRef(false);
 
-  useEffect(() => {
-    if (!token) return;
-    // Es POST a propósito: los antivirus que abren el mail no gastan el token.
-    if (!requests.has(token)) requests.set(token, verifyEmail({ token }));
-    requests.get(token)!.then(
-      () => setState({ status: 'ok' }),
-      (error) =>
-        setState({
-          status: 'error',
-          message: error instanceof ApiError ? error.message : networkErrorMessage(),
-          code: error instanceof ApiError ? error.code : undefined,
-        }),
-    );
-  }, [token]);
+  async function confirm() {
+    if (!token || sent.current) return;
+    sent.current = true;
+    setState({ status: 'sending' });
+    try {
+      await verifyEmail({ token });
+      setState({ status: 'ok' });
+    } catch (error) {
+      setState({
+        status: 'error',
+        message: error instanceof ApiError ? error.message : networkErrorMessage(),
+        code: error instanceof ApiError ? error.code : undefined,
+      });
+    }
+  }
 
   return (
     <div className="auth-card auth-card--register">
       <ScreenHeader title="Verificar email" backTo="/login" />
       <AuthBrand />
-      {state.status === 'loading' && (
-        <p role="status" className="auth__lead">
-          Verificando tu email…
-        </p>
+      {(state.status === 'confirm' || state.status === 'sending') && (
+        <div className="auth">
+          <h2>Confirmá tu email</h2>
+          <p className="auth__lead">Tocá el botón para terminar de verificar tu cuenta.</p>
+          <Button
+            loading={state.status === 'sending'}
+            loadingLabel="Verificando tu email…"
+            onClick={confirm}
+          >
+            Confirmar mi email
+          </Button>
+        </div>
       )}
       {state.status === 'ok' && (
         <div role="status" className="auth">
