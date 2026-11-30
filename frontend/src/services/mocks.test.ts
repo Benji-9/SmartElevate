@@ -289,8 +289,24 @@ describe('mocks', () => {
     await expect(tryFloors(0, 3)).rejects.toMatchObject({
       status: 422,
       code: 'LOW_FLOOR_DESTINATION',
-      message: 'Para ir a los pisos 1 a 4 usá la escalera.',
+      message: 'Los pisos 1 a 4 que quedan a 4 pisos o menos del origen van por escalera.',
     });
+    await expect(tryFloors(6, 3)).rejects.toMatchObject({ code: 'LOW_FLOOR_DESTINATION' });
+  });
+
+  it('un viaje largo a un piso bajo, como del 11 al 3, pasa la regla de pisos bajos', async () => {
+    await loginAna();
+    await cancelActive();
+    const departures = await call<Departure[]>('GET', '/departures?building=INDEPENDENCIA');
+    // Una salida llena del 33 o el 34: el cupo se revisa después de los pisos, así que el rechazo
+    // por llena prueba que la regla dejó pasar el viaje, sin dejar una reserva en el historial.
+    const full = departures.find(
+      (d) => d.remainingSeats === 0 && ['33', '34'].includes(d.elevator),
+    )!;
+
+    await expect(
+      call('POST', '/reservations', { departureId: full.id, originFloor: 11, destinationFloor: 3 }),
+    ).rejects.toMatchObject({ code: 'TURN_FULL' });
   });
 
   it('un común no puede reservar en un ascensor dedicado', async () => {

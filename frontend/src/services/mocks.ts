@@ -70,7 +70,10 @@ const CAPACITY = 10;
 const WINDOW_MINUTES = 30;
 /** La ventana de reserva cierra 2 min antes de la salida. */
 const BOOKING_CLOSES_MS = 2 * 60_000;
-/** Pisos bajos (`low_floors_threshold`): sin reserva con destino del 1 a este piso. */
+/**
+ * Pisos bajos (`low_floors_threshold`): con destino del 1 a este piso, los viajes de esta cantidad de pisos o menos
+ * van por escalera.
+ */
 const LOW_FLOORS_THRESHOLD = 4;
 /** Se puede cancelar sin falta hasta este tiempo antes de la salida (`cancellation_deadline_before`, V18). */
 const CANCEL_DEADLINE_MS = 10 * 60_000;
@@ -662,12 +665,13 @@ function book(user: User, { departureId, originFloor, destinationFloor }: Reserv
   if (
     user.priority !== 'REDUCED_MOBILITY' &&
     destinationFloor >= 1 &&
-    destinationFloor <= LOW_FLOORS_THRESHOLD
+    destinationFloor <= LOW_FLOORS_THRESHOLD &&
+    Math.abs(destinationFloor - originFloor) <= LOW_FLOORS_THRESHOLD
   ) {
     throw rejected(
       422,
       'LOW_FLOOR_DESTINATION',
-      `Para ir a los pisos 1 a ${LOW_FLOORS_THRESHOLD} usá la escalera.`,
+      `Los pisos 1 a ${LOW_FLOORS_THRESHOLD} que quedan a ${LOW_FLOORS_THRESHOLD} pisos o menos del origen van por escalera.`,
     );
   }
   if (activeReservation()) {
