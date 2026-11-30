@@ -270,11 +270,16 @@ public class ReservationService {
         if (!elevator.getFloors().contains(origin) || !elevator.getFloors().contains(destination)) {
             throw new ReservationRejectedException(FLOOR_NOT_SERVED, "Ese ascensor no para en alguno de los pisos.");
         }
-        // Movilidad reducida queda exenta: no puede usar la escalera (asignacion.md#elegibilidad).
+        // Pisos bajos (asignacion.md#elegibilidad): con destino del 1 al umbral, los trayectos de esa cantidad de
+        // pisos o menos van por escalera. Un viaje largo, como bajar del 11 al 3, se puede reservar. Movilidad
+        // reducida queda exenta: no puede usar la escalera.
         int lowFloors = config.lowFloorsThreshold();
-        if (priority != PriorityCategory.REDUCED_MOBILITY && destination >= 1 && destination <= lowFloors) {
+        boolean lowDestination = destination >= 1 && destination <= lowFloors;
+        boolean shortTrip = Math.abs(destination - origin) <= lowFloors;
+        if (priority != PriorityCategory.REDUCED_MOBILITY && lowDestination && shortTrip) {
             throw new ReservationRejectedException(LOW_FLOOR_DESTINATION,
-                    "Para ir a los pisos 1 a %d usá la escalera.".formatted(lowFloors));
+                    "Los pisos 1 a %d que quedan a %d pisos o menos del origen van por escalera."
+                            .formatted(lowFloors, lowFloors));
         }
     }
 

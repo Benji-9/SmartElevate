@@ -407,6 +407,29 @@ class ReservationServiceTest {
         assertThatCode(() -> reserve(origin, destination)).doesNotThrowAnyException();
     }
 
+    // Con destino del 1 al umbral (4), solo van por escalera los trayectos de 4 pisos o menos.
+    @ParameterizedTest
+    @CsvSource({
+            "0, 4, true",
+            "-1, 4, false",
+            "8, 4, true",
+            "9, 4, false",
+            "6, 3, true",
+            "-4, 2, false",
+            "11, 2, false",
+            "11, 3, false",
+            "11, 4, false"})
+    void lowFloorsOnlyBlockShortTrips(int origin, int destination, boolean blocked) {
+        departureAt(NOW.plus(Duration.ofMinutes(10)));
+
+        if (blocked) {
+            assertRejected(() -> reserve(origin, destination),
+                    ReservationRejectedException.Reason.LOW_FLOOR_DESTINATION);
+        } else {
+            assertThatCode(() -> reserve(origin, destination)).doesNotThrowAnyException();
+        }
+    }
+
     @ParameterizedTest
     @CsvSource({"REDUCED_MOBILITY, true", "TEACHER, false", "NONE, false"})
     void onlyReducedMobilityIsExemptFromTheLowFloorsRule(PriorityCategory priority, boolean allowed) {
