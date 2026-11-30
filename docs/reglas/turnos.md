@@ -102,7 +102,7 @@ Resueltas en [#113](https://github.com/Benji-9/SmartElevate/issues/113):
 1. **Liberación de lugares prioritarios vs. cierre de ventana.** Se liberan **3 min antes** de la salida (no 1 min), así entran en la ventana de reserva, que cierra 2 min antes. No hace falta la lista de espera para aprovecharlos.
 2. **Umbral de no-show vs. ventana de check-in.** Un escaneo entre **+60 s y +2 min** se registra como *fuera de hora* y **cuenta como no-show** (ver [check-in](check-in-qr.md#resultados)).
 3. **Tope diario:** 8 reservas por día.
-4. **Pisos bajos:** no se puede reservar con destino en los pisos 1 a 4, salvo movilidad reducida (ver [asignación](asignacion.md#elegibilidad)).
+4. **Pisos bajos:** no se puede reservar con destino en los pisos 1 a 4, salvo movilidad reducida (ver [asignación](asignacion.md#elegibilidad)). El 30/11/2026 se acotó a los trayectos de 4 pisos o menos: del 11 al 3 se puede reservar.
 5. **Rotación del QR:** cada 60 s. El 14/10 se bajó a ~30 s ([ADR 0008](../adr/0008-check-in-con-qr-rotativo.md)) y desde el 15/11 cambia por turno de clase ([ADR 0026](../adr/0026-qr-del-kiosco-por-turno-de-clase.md)).
 
 Resueltas el 14/10 ([#218](https://github.com/Benji-9/SmartElevate/issues/218), [ADR 0007](../adr/0007-modelo-de-turnos-y-reservas.md)):

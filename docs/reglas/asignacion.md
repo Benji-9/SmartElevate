@@ -52,7 +52,7 @@ Una solicitud es válida si:
 1. El piso de **origen es distinto del destino**.
 2. Ambos pisos están **dentro del rango del edificio**.
 3. El ascensor asignado **sirve ambos pisos**.
-4. No aplica la **regla de pisos bajos**: los trayectos cortos se hacen por escalera, así que **no se puede reservar con destino en los pisos 1 a 4** (inclusive; el 4 es el umbral de la tabla de parámetros). Queda **exenta** la **movilidad reducida**, que no puede usar escaleras.
+4. No aplica la **regla de pisos bajos**: los trayectos cortos se hacen por escalera, así que **no se puede reservar con destino en los pisos 1 a 4 si el viaje es de 4 pisos o menos** (inclusive en los dos casos; el 4 es el umbral de la tabla de parámetros). Un viaje más largo sí se puede reservar: del 11 al 3 o del −4 al 2, sí; de PB o del 6 al 3, no. Queda **exenta** la **movilidad reducida**, que no puede usar escaleras. Cambiado el 30/11/2026: antes se bloqueaban los destinos 1 a 4 desde cualquier origen.
 
 ## Zonas de pisos
 

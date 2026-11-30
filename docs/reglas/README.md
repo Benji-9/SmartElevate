@@ -53,7 +53,7 @@ Las obligatorias de `prod` se validan al arrancar con una sola mecánica (`Requi
 | Vigencia de la prioridad de docente | Hasta el fin del cuatrimestre en curso | Renovable. Cierres en `semester_end_dates` (`V18`): fechas `yyyy-MM-dd` separadas por coma, en orden; hoy `2026-12-31`, **provisorio**: hay que cargar el calendario real de UADE antes del 31/12/2026 ([bloqueantes](../bloqueantes.md)). `V18` también les puso ese vencimiento a las aprobaciones previas, que no vencían. Si al arrancar no queda ningún cierre desde hoy, la app lo avisa en el log (WARN). Vence al terminar ese día (hora de Buenos Aires). Sin un cierre cargado desde hoy, aprobar un docente falla. `V18` borró `priority_teacher_validity` |
 | Tiempo de carga (10 personas) | 14 s | Medido por el equipo |
 | Tiempo por piso | 3 s | Medido por el equipo |
-| Umbral de pisos bajos | 4 | Sin reserva con destino en los pisos 1 a 4; movilidad reducida exenta |
+| Umbral de pisos bajos | 4 | Sin reserva con destino en los pisos 1 a 4 si el viaje es de 4 pisos o menos; movilidad reducida exenta |
 | Edificios | Lima −4 a 10 · Independencia −4 a 11 | Relevado en [#22](https://github.com/Benji-9/SmartElevate/issues/22) |
 | Ascensores y pisos servidos | Ver [asignación](asignacion.md#ascensores-y-pisos-servidos) | Relevado en [#22](https://github.com/Benji-9/SmartElevate/issues/22) |
 | Conexiones entre núcleos | IND2 – IND1 – L3 – L2 – L1, en todos los pisos compartidos | Ver [asignación](asignacion.md#conexiones). Punta a punta ~45–70 s; accesibilidad relevada en [#22](https://github.com/Benji-9/SmartElevate/issues/22) |
