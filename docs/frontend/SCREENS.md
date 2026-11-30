@@ -134,10 +134,11 @@ Estados: OK → "Listo, cambiaste tu contraseña" + link "Ir a ingresar". Sin `t
 
 No hay frame en Figma. Es la pantalla a la que lleva el link del mail de registro ([#193](https://github.com/Benji-9/SmartElevate/issues/193)). Misma estructura que 02c; `PageHeader` con volver (a `/login`) + "Verificar email".
 
-Al abrirla llama sola a `POST /api/auth/verify` con `{ token }` (es POST a propósito: los antivirus de los mails que abren links no gastan el token).
+Al abrirla **no llama al servidor**: espera que la persona toque el botón. Los antivirus del correo abren los links en un navegador que ejecuta la página, así que un pedido automático verificaba la cuenta sin que nadie la confirmara. El botón llama a `POST /api/auth/verify` con `{ token }` (POST y no GET, para que tampoco lo gaste quien solo descarga el link).
 
 Estados:
-- **Verificando** (`role="status"`): "Verificando tu email…".
+- **Para confirmar** (con `token`): título "Confirmá tu email", "Tocá el botón para terminar de verificar tu cuenta." y `Button` primary "Confirmar mi email". Un doble toque manda un solo pedido.
+- **Verificando**: el mismo botón en estado de carga (`loadingLabel` "Verificando tu email…").
 - **OK** (204): título "Listo, verificamos tu email", "Ya podés ingresar y reservar tu primer turno." y link con forma de `Button` primary "Ingresar" → `/login` (sin el email: esta pantalla solo conoce el token).
 - **Error** (sin `token` en la URL, o 400 por token inexistente / usado / vencido): aviso `--danger-tint` con el mensaje del servidor (distinto por caso; sin token: "Este link no es válido. Pedí uno nuevo."), "Pedí un link nuevo a tu email institucional." y el bloque **Reenviar**. El caso se decide por `code` (`TOKEN_INVALID`, `TOKEN_USED`, `TOKEN_EXPIRED`), nunca por el texto; con `TOKEN_USED` suma "Si ya verificaste tu email, ingresá." con link a `/login`.
 
