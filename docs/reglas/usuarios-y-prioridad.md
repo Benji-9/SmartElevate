@@ -4,7 +4,7 @@
 
 ## Registro
 
-- Solo emails **@uade.edu.ar**, **verificados por link** antes del primer login (por SMTP con Brevo: [ADR 0013](../adr/0013-email-con-brevo-y-storage-en-r2.md)).
+- Solo emails **@uade.edu.ar**, **verificados por link** antes del primer login (por SMTP con Brevo: [ADR 0013](../adr/0013-email-con-brevo-y-storage-en-r2.md)). La página del link no verifica sola: la persona tiene que tocar **Confirmar mi email**. Así, un antivirus del correo que abre el link no verifica la cuenta por ella.
 - **Email y legajo únicos.**
 - No hay acceso al sistema de UADE: el **legajo es autodeclarado**. La verificación real es la del email institucional.
 - El email se guarda en **minúsculas**: `Ana@UADE.edu.ar` y `ana@uade.edu.ar` son la misma cuenta. El legajo son solo dígitos, hasta 10.
@@ -45,7 +45,7 @@ Implementado en [#138](https://github.com/Benji-9/SmartElevate/issues/138).
 - **Cuenta sin verificar que pide reset**: recibe un **link de reset real**, igual que una verificada ([#344](https://github.com/Benji-9/SmartElevate/issues/344)). Así, si otra persona registró su email con una clave propia, la dueña recupera la cuenta eligiendo la suya: usar el link prueba que el email es de ella y **marca la cuenta como verificada**.
 - `POST /api/auth/password/reset` aplica la política de contraseña de arriba, guarda el hash nuevo, marca el email como verificado y **revoca todos los refresh tokens** del usuario. Los access tokens ya emitidos siguen valiendo hasta que vencen (15 min).
 - Verificar el email (`POST /api/auth/verify`) también revoca los refresh tokens que hubiera.
-- **Riesgo residual aceptado: verificar una cuenta que registró otra persona** ([#344](https://github.com/Benji-9/SmartElevate/issues/344)). Si alguien registra el email de otra persona con su clave, a la dueña le llega un mail de verificación que no pidió. Si hace click, la cuenta queda verificada **con la clave de quien la registró**, que puede entrar. El reset no lo evita: la dueña recupera la cuenta con "olvidé mi contraseña", que cambia la clave y cierra todas las sesiones (el access token ya emitido dura hasta 15 min más). El mail de verificación dice que lo ignore si no creó una cuenta. Además, el legajo y el nombre son los que cargó esa persona.
+- **Riesgo residual aceptado: verificar una cuenta que registró otra persona** ([#344](https://github.com/Benji-9/SmartElevate/issues/344)). Si alguien registra el email de otra persona con su clave, a la dueña le llega un mail de verificación que no pidió. Si abre el link y toca **Confirmar mi email**, la cuenta queda verificada **con la clave de quien la registró**, que puede entrar. El reset no lo evita: la dueña recupera la cuenta con "olvidé mi contraseña", que cambia la clave y cierra todas las sesiones (el access token ya emitido dura hasta 15 min más). El mail de verificación dice que lo ignore si no creó una cuenta. Además, el legajo y el nombre son los que cargó esa persona.
 
 ### Tipo de usuario declarado
 
