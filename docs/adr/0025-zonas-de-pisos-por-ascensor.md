@@ -11,6 +11,8 @@
 
 > **Nota del 2026-11-26: por qué se reescribió en el lugar.** Al implementar [#339](https://github.com/Benji-9/SmartElevate/issues/339) el equipo cambió la regla de afinidad. La versión del 13/11 elegía la salida con los destinos reservados más cercanos y, a igual distancia, la más ocupada: con eso **se llenaba un ascensor por vez**, aunque llevara destinos lejanos entre sí, y la zona semilla casi no se usaba. La regla nueva solo suma a una salida a quien queda a `zone_affinity_max_floors` pisos (2) o menos de **todos** sus destinos; si no, abre una salida vacía de la zona del destino. El equipo pidió explícitamente corregir este ADR en lugar de escribir uno nuevo (excepción a la regla de [docs/adr/README.md](README.md)), porque la decisión de fondo (opción A) no cambia y la implementación todavía no se había mergeado. Cambiaron la sección "Cómo resuelve el servidor la oferta de cada hora" (con el parámetro nuevo `zone_affinity_max_floors`), las consecuencias y la sección 6.
 
+> **Nota del 2026-11-30: pisos bajos.** La regla de pisos bajos pasó a bloquear solo los trayectos de 4 pisos o menos ([asignación](../reglas/asignacion.md#elegibilidad)): un destino del 1 al 4 vale si se llega desde más lejos, como del 11 al 3. Ninguna zona semilla incluye esos pisos, así que esa oferta sale por los pasos que no dependen de la zona: afinidad (3), cualquier salida vacía (5) o la de menor distancia máxima (6). Lo que este ADR dice de los destinos válidos (−4 a 0 y 5 en adelante) describe la regla anterior.
+
 ---
 
 ## 1. Context and Problem Statement
